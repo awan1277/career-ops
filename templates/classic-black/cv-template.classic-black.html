@@ -1,0 +1,382 @@
+<!-- career-ops-template
+name: Classic Black (Times New Roman)
+description: All-black Times New Roman ATS template with compact name size, body-sized headline, no Core Competencies, and Hard/Soft Skills structure.
+-->
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{NAME}} — CV</title>
+<style>
+  :root {
+    --accent-color: #000000;
+    --secondary-color: #000000;
+    --tag-color: #000000;
+    --tag-bg: #ffffff;
+    --tag-border: #000000;
+    --font-family: "Times New Roman", Times, serif;
+    --font-size: 10pt;
+    --page-margin: 0.5in;
+    --job-break-inside: auto;
+    --project-break-inside: auto;
+  }
+  @page { margin: var(--page-margin); }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: var(--font-family);
+    color: #000000;
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "clig" 0, "dlig" 0;
+  }
+
+  html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    font-family: var(--font-family);
+    font-size: var(--font-size);
+    line-height: 1.32;
+    color: #000000;
+    background: #ffffff;
+    padding: 0;
+    margin: 0;
+  }
+
+  .page {
+    width: 100%;
+    max-width: {{PAGE_WIDTH}};
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  /* === HEADER === */
+  .header {
+    margin-bottom: 9pt;
+  }
+
+  .header h1 {
+    font-family: var(--font-family);
+    font-size: calc(var(--font-size) + 2pt);
+    font-weight: 700;
+    color: #000000;
+    text-align: center;
+    letter-spacing: 0;
+    margin-bottom: 1.5pt;
+    line-height: 1.15;
+  }
+
+  .header-title {
+    font-family: var(--font-family);
+    font-size: var(--font-size);
+    font-weight: 700;
+    color: #000000;
+    text-align: center;
+    text-transform: none;
+    letter-spacing: 0;
+    margin-bottom: 3pt;
+    line-height: 1.25;
+  }
+
+  .header-gradient {
+    height: 1px;
+    background: #000000;
+    margin-bottom: 4pt;
+  }
+
+  .contact-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.5pt 8pt;
+    font-family: var(--font-family);
+    font-size: var(--font-size);
+    line-height: 1.3;
+    color: #000000;
+  }
+
+  .contact-row a {
+    color: #000000;
+    text-decoration: none;
+  }
+
+  .contact-row > *:not(:last-child)::after {
+    content: "|";
+    color: #000000;
+    margin-inline-start: 8pt;
+  }
+
+  .cv-photo {
+    float: right;
+    width: 80px;
+    height: 100px;
+    object-fit: cover;
+    margin: 0 0 8px 14px;
+    border: 1px solid #000000;
+  }
+
+  /* === SECTIONS === */
+  .section {
+    margin-bottom: 8.5pt;
+  }
+
+  .section-title {
+    font-family: var(--font-family);
+    font-size: var(--font-size);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #000000;
+    border-bottom: 1px solid #000000;
+    padding-bottom: 1.5pt;
+    margin-bottom: 4.5pt;
+    line-height: 1.15;
+  }
+
+  /* === PROFESSIONAL SUMMARY === */
+  .summary-text {
+    font-size: var(--font-size);
+    line-height: 1.32;
+    color: #000000;
+    text-align: justify;
+  }
+
+  .summary-text strong {
+    font-weight: 700;
+    color: #000000;
+  }
+
+  a {
+    white-space: nowrap;
+    color: #000000;
+  }
+
+  /* === WORK EXPERIENCE === */
+  .job {
+    margin-bottom: 9pt;
+    break-inside: var(--job-break-inside);
+  }
+
+  .job:last-child {
+    margin-bottom: 0;
+  }
+
+  .job-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10pt;
+    margin-bottom: 1pt;
+  }
+
+  .job-company {
+    font-family: var(--font-family);
+    font-size: var(--font-size);
+    font-weight: 700;
+    color: #000000;
+  }
+
+  .job-period {
+    font-size: var(--font-size);
+    color: #000000;
+    white-space: nowrap;
+  }
+
+  .job-role {
+    font-size: var(--font-size);
+    font-weight: 700;
+    font-style: italic;
+    color: #000000;
+    margin-bottom: 1pt;
+  }
+
+  .job-location {
+    font-size: var(--font-size);
+    font-weight: 400;
+    color: #000000;
+  }
+
+  .job-context {
+    font-style: italic;
+    font-size: var(--font-size);
+    line-height: 1.35;
+    color: #000000;
+    margin-top: 2pt;
+  }
+
+  .job ul {
+    padding-left: 16pt;
+    margin-top: 3pt;
+  }
+
+  .job li {
+    font-size: var(--font-size);
+    line-height: 1.38;
+    color: #000000;
+    margin-bottom: 2pt;
+  }
+
+  .job > ul > li::marker {
+    content: "•  ";
+    color: #000000;
+  }
+
+  .job li strong {
+    font-weight: 700;
+    color: #000000;
+  }
+
+  /* === EDUCATION === */
+  .edu-item {
+    margin-bottom: 6pt;
+  }
+
+  .edu-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .edu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10pt;
+  }
+
+  .edu-title {
+    font-weight: 700;
+    font-size: var(--font-size);
+    color: #000000;
+  }
+
+  .edu-org {
+    color: #000000;
+    font-weight: 400;
+  }
+
+  .edu-year {
+    font-size: var(--font-size);
+    color: #000000;
+    white-space: nowrap;
+  }
+
+  .edu-location {
+    font-size: var(--font-size);
+    color: #000000;
+  }
+
+  .edu-desc {
+    font-size: var(--font-size);
+    color: #000000;
+    margin-top: 1pt;
+    line-height: 1.35;
+  }
+
+  /* === SKILLS (BULLETED CATEGORIES) === */
+  .skills-grid {
+    display: block;
+    padding-left: 16pt;
+  }
+
+  .skill-item {
+    display: list-item;
+    list-style-type: disc;
+    font-size: var(--font-size);
+    line-height: 1.38;
+    color: #000000;
+    margin-bottom: 2.5pt;
+  }
+
+  .skill-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .skill-item::marker {
+    content: "•  ";
+    color: #000000;
+  }
+
+  .skill-category {
+    font-family: var(--font-family);
+    font-weight: 700;
+    color: #000000;
+  }
+
+  /* === SOFT SKILLS (INCLUDING LANGUAGES) === */
+  .interests-line {
+    font-size: var(--font-size);
+    line-height: 1.4;
+    color: #000000;
+  }
+
+  /* === OPTIONAL SECTIONS (hidden when empty) === */
+  .project { margin-bottom: 8pt; break-inside: var(--project-break-inside); }
+  .project-title { font-size: var(--font-size); font-weight: 700; color: #000000; }
+  .project-desc, .project-tech { font-size: var(--font-size); color: #000000; line-height: 1.35; }
+  .cert-table, .award-table { display: table; width: 100%; }
+  .cert-item, .award-item { display: table-row; }
+  .cert-item > *, .award-item > * { display: table-cell; vertical-align: baseline; padding-bottom: 3pt; font-size: var(--font-size); color: #000000; }
+  .cv-consent { margin-top: 10pt; padding-top: 6pt; border-top: 1px solid #000000; font-size: var(--font-size); color: #000000; }
+  .cv-consent:empty { display: none; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  {{PHOTO}}
+  <!-- HEADER -->
+  <div class="header">
+    <h1>{{NAME}}</h1>
+    {{TITLE_BLOCK}}
+    <div class="header-gradient"></div>
+    <div class="contact-row">
+      <a href="tel:{{PHONE}}">{{PHONE}}</a>
+      <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>
+      <a href="{{LINKEDIN_URL}}">{{LINKEDIN_DISPLAY}}</a>
+      <a href="{{PORTFOLIO_URL}}">{{PORTFOLIO_DISPLAY}}</a>
+      <span>{{LOCATION}}</span>
+    </div>
+  </div>
+
+  <!-- PROFESSIONAL SUMMARY -->
+  <div class="section">
+    <div class="section-title">{{SECTION_SUMMARY}}</div>
+    <div class="summary-text">{{SUMMARY_TEXT}}</div>
+  </div>
+
+  <!-- WORK EXPERIENCE -->
+  <div class="section">
+    <div class="section-title">{{SECTION_EXPERIENCE}}</div>
+    {{EXPERIENCE}}
+  </div>
+
+  <!-- EDUCATION -->
+  <div class="section">
+    <div class="section-title">{{SECTION_EDUCATION}}</div>
+    {{EDUCATION}}
+  </div>
+
+  <!-- SKILLS -->
+  <div class="section">
+    <div class="section-title">{{SECTION_SKILLS}}</div>
+    {{SKILLS}}
+  </div>
+
+  <!-- INTERESTS -->
+  <div class="section">
+    <div class="section-title">{{SECTION_INTERESTS}}</div>
+    <div class="interests-line">{{INTERESTS}}</div>
+  </div>
+
+  <!-- END -->
+
+  <!-- GDPR / RODO consent -->
+  <div class="cv-consent">{{CONSENT}}</div>
+
+</div>
+</body>
+</html>
