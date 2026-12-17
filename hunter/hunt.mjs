@@ -978,7 +978,13 @@ function runTests() {
 }
 
 function cmdClean() {
-  const dirs = [join(ROOT, '.firecrawl'), resolve(ROOT, '..', '.firecrawl'), join(DATA_DIR, 'raw')];
+  const home = process.env.USERPROFILE || process.env.HOME || '';
+  const dirs = [
+    join(ROOT, '.firecrawl'),
+    resolve(ROOT, '..', '.firecrawl'),
+    join(DATA_DIR, 'raw'),
+    ...(home ? [join(home, '.cargo', 'registry', 'cache'), join(home, '.cargo', 'registry', 'src'), join(home, '.cargo', 'git')] : []),
+  ];
   let removed = 0;
   for (const d of dirs) {
     if (existsSync(d)) {
@@ -987,7 +993,7 @@ function cmdClean() {
       removed++;
     }
   }
-  console.log(removed ? `Cache cleanup done (${removed} folder removed).` : 'Already clean (no leftover crawl caches).');
+  console.log(removed ? `Cache cleanup done (${removed} folder removed).` : 'Already clean (no leftover crawl or Cargo caches).');
 }
 
 // ── CLI entry ────────────────────────────────────────────────────────────────
