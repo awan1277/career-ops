@@ -319,3 +319,9 @@ web/out/
 # Regenerate with `npm run harvest:buildlist`.
 buildlist-*.yml
 buildlist-*.yml.progress.json
+
+# Unified CompanyHunter runtime data, PDFs, and binaries (never commit)
+hunter/bin/
+hunter/data/
+hunter/output/
+hunter/OUTREACH_RULES.md
