@@ -21,6 +21,7 @@ import assert from 'node:assert/strict';
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = join(ROOT, 'data');
 const BIN_PATH = join(ROOT, 'bin', 'google-maps-scraper.exe');
+const SPIDER_BIN = join(ROOT, 'bin', 'spider.exe');
 const KECAMATAN_PATH = join(ROOT, 'kecamatan.json');
 const COMPANIES_JSON = join(DATA_DIR, 'companies.json');
 const COMPANIES_CSV = join(DATA_DIR, 'companies.csv');
@@ -34,7 +35,7 @@ function getCandidate(env = loadEnv()) {
   return {
     name: env.CANDIDATE_NAME || 'Candidate Name',
     email: env.CANDIDATE_EMAIL || 'candidate@example.com',
-    phone: env.CANDIDATE_PHONE || '+62 800 0000 0000',
+    phone: env.CANDIDATE_PHONE || '',
     linkedin: env.CANDIDATE_LINKEDIN || 'https://www.linkedin.com',
     cv,
   };
@@ -353,11 +354,47 @@ export function extractContactSignals(html, pageUrl) {
   };
 }
 
+function crawlWithSpider(websiteUrl, limit = 6) {
+  if (!existsSync(SPIDER_BIN)) return [];
+  const res = spawnSync(
+    SPIDER_BIN,
+    ['-u', websiteUrl, '--limit', String(limit), 'scrape', '--output-html'],
+    { encoding: 'utf-8', maxBuffer: 20 * 1024 * 1024, timeout: 25000 },
+  );
+  if (res.status !== 0 || !res.stdout) return [];
+  const pages = [];
+  for (const line of res.stdout.split(/\r?\n/)) {
+    const s = line.trim();
+    if (!s.startsWith('{')) continue;
+    try {
+      const obj = JSON.parse(s);
+      if (obj.url && obj.content) pages.push({ url: obj.url, html: obj.content });
+    } catch { /* skip non-JSON log lines */ }
+  }
+  return pages;
+}
+
 async function scanWebsite(websiteUrl) {
   const allEmails = [];
   let linkedin = '';
   let contactForm = '';
 
+  // Primary: fast Rust spider.exe crawler (zero disk cache)
+  const spiderPages = crawlWithSpider(websiteUrl, 6);
+  if (spiderPages.length > 0) {
+    for (const p of spiderPages) {
+      const s = extractContactSignals(p.html, p.url);
+      allEmails.push(...s.emails);
+      if (!linkedin && s.linkedin) linkedin = s.linkedin;
+      if (!contactForm && s.hasContactForm) contactForm = p.url;
+    }
+    const emails = rankEmails(allEmails);
+    if (emails.length || linkedin || contactForm) {
+      return { email: emails[0] || '', emails, linkedin, contactForm };
+    }
+  }
+
+  // Fallback: direct concurrent fetch
   const home = await fetchText(websiteUrl);
   if (!home.ok) return { email: '', emails: [], linkedin, contactForm };
 
@@ -687,7 +724,7 @@ p { margin: 0 0 11pt 0; text-align: left; }
 </style></head><body>
 <div class="header">
   <div>${esc(name)}</div>
-  <div>${esc(email)} | ${esc(phone)}</div>
+  <div>${phone ? `${esc(email)} | ${esc(phone)}` : esc(email)}</div>
   <div>${esc(linkedin)}</div>
 </div>
 <div class="date">${esc(dateText)}</div>
@@ -867,7 +904,9 @@ async function cmdForm(args) {
         const cand = getCandidate();
         await fillFirst(['input[name*="name" i]', 'input[id*="name" i]', 'input[placeholder*="nama" i]', 'input[placeholder*="name" i]'], cand.name);
         await fillFirst(['input[type="email"]', 'input[name*="email" i]', 'input[placeholder*="email" i]'], cand.email);
-        await fillFirst(['input[type="tel"]', 'input[name*="phone" i]', 'input[name*="tel" i]', 'input[placeholder*="phone" i]', 'input[placeholder*="telepon" i]'], cand.phone.replace(/\s+/g, ''));
+        if (cand.phone) {
+          await fillFirst(['input[type="tel"]', 'input[name*="phone" i]', 'input[name*="tel" i]', 'input[placeholder*="phone" i]', 'input[placeholder*="telepon" i]'], cand.phone.replace(/\s+/g, ''));
+        }
         await fillFirst(['input[name*="subject" i]', 'input[placeholder*="subject" i]', 'input[placeholder*="subjek" i]'], coldSubjectText(c.customSubject));
         const filledMsg = await fillFirst(['textarea'], coldMessageText(c.company, c.customHook, c.customBody));
 
